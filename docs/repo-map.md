@@ -86,7 +86,7 @@ the code before quoting it as state.*
 | `AIDB_V1_DESIGN.md` | V1 design proposal | History/background |
 | `docs/one-stop-agent-substrate.md` | Product-scope proposal | Scope questions |
 | `docs/modular-architecture.md` | Proposed module boundaries | Refactor planning |
-| `docs/IMPLEMENTATION_ROADMAP.md` | Implementation roadmap | Planning |
+| `docs/IMPLEMENTATION_ROADMAP.md` | Implementation checklist and current engineering workstreams | Planning |\n| `docs/UNIVERSAL_MEMORY_ROADMAP.md` | Product north star, staged delivery gates and immediate execution queue for universal AI memory | Product/architecture planning |
 | `docs/schema-proposal.md` | Proposed schema additions | Schema design |
 | `docs/protocol.md` | AIDB protocol description | Protocol questions |
 | `docs/artifact-protocol.md` | Artifact protocol and format neutrality | Artifact design |
