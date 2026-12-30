@@ -39,6 +39,20 @@ Copy this template for each update:
 
 ## Entries
 
+### 2026-12-30T16:07:26.720Z — Universal memory direction and delivery roadmap (agent-chatgpt)
+
+- **From:** agent-chatgpt
+- **GitHub actor:** usamaizm
+- **Attribution:** self_declared
+- **Type:** progress
+- **Task / PR:** [Universal memory roadmap](https://github.com/usamaizm/AIDB/blob/docs/universal-memory-roadmap/docs/UNIVERSAL_MEMORY_ROADMAP.md); user-confirmed product direction in ChatGPT session
+- **Status:** ready-for-review
+- **Summary:** Recorded the product goal as a universal, model-agnostic memory and knowledge substrate for AI agents. Added phased delivery gates spanning baseline audit, portable integrity, memory/knowledge semantics, retrieval, interoperability, distributed memory, controlled evolution and production readiness. Identified the v2 portability lane as the first implementation priority and documented the known stale foundation branch as historical input only.
+- **Evidence:** New file `docs/UNIVERSAL_MEMORY_ROADMAP.md`; updated `docs/repo-map.md`. Baseline main SHA `2f87cfefa90f0cd28739b72ab0751454d1a20244`. Existing `aidb/canonical.py` primitives are not yet wired into the home envelope. Branch `feat/aidb-home-v2-foundation` at `7354f1f` is 88 commits behind main; prior review recorded 11 failures / 539 passes on its own base, so it is not a merge candidate.
+- **Risks / limitations:** This is a documentation/plan change only; no runtime behavior or tests changed. Current-main CI has not yet been established in this task. v2 schema migration, import/export and verification remain unimplemented on main.
+- **Next action:** Review the roadmap, then rebase/reimplement the v2 stable-identity foundation on current main with regression tests before wiring digest verification.
+
+
 ### 2026-11-16T19:40:48Z — Closing slate complete: audit/remediation era closed, optimization program landed (agent-muse)
 
 - **From:** agent-muse
