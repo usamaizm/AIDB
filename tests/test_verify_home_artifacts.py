@@ -8,6 +8,8 @@ read, so the tamper was caught lazily per artifact — never by the
 whole-home check.
 """
 
+import hashlib
+
 from aidb import AIDB
 
 
@@ -107,3 +109,46 @@ def test_export_verification_reflects_tampered_blob():
     verification = db.export_home()["verification"]
     assert verification["ok"] is False
     assert verification["issues"] == ["artifact payload checksum mismatch:" + str(artifact.id)]
+
+
+def test_uppercase_binary_digest_remains_readable_after_import():
+    payload = b"\x00\xff\x80\n"
+    checksum = hashlib.sha256(payload).hexdigest().upper()
+    with AIDB(":memory:") as source:
+        artifact = source.register_artifact_from_bytes(
+            "binary", payload, "application/octet-stream", checksum=checksum
+        )
+        assert artifact.checksum == checksum
+        assert source.get_artifact_bytes(artifact.id) == payload
+        exported = source.export_home()
+        assert exported["verification"] == {"ok": True, "issues": []}
+
+    with AIDB(":memory:") as restored:
+        restored.import_home(exported)
+        assert restored.get_artifact(artifact.id).checksum == checksum
+        assert restored.get_artifact_bytes(artifact.id) == payload
+        assert restored.verify_home() == {"ok": True, "issues": []}
+
+
+def test_uppercase_binary_digest_still_rejects_changed_bytes():
+    payload = b"\x00\xff\x80\n"
+    checksum = hashlib.sha256(payload).hexdigest().upper()
+    with AIDB(":memory:") as db:
+        artifact = db.register_artifact_from_bytes(
+            "binary", payload, "application/octet-stream", checksum=checksum
+        )
+        db.db.execute(
+            "UPDATE artifact_blobs SET content=? WHERE artifact_id=?",
+            (b"\x01\xff\x80\n", artifact.id),
+        )
+        db.db.commit()
+        try:
+            db.get_artifact_bytes(artifact.id)
+        except ValueError as exc:
+            assert "checksum verification failed" in str(exc)
+        else:
+            raise AssertionError("tampered artifact was accepted")
+        assert db.verify_home() == {
+            "ok": False,
+            "issues": [f"artifact payload checksum mismatch:{artifact.id}"],
+        }

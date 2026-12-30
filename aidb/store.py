@@ -2116,7 +2116,12 @@ class AIDB:
         if len(content) != row["size_bytes"]:
             raise ValueError(f"artifact {artifact_id} payload size does not match metadata")
         actual_checksum = self._checksum_bytes(content, row["checksum_algorithm"])
-        if actual_checksum != row["checksum"]:
+        # Registration accepts either hex case; retain the stored spelling.
+        expected_checksum = row["checksum"]
+        if (
+            not isinstance(expected_checksum, str)
+            or actual_checksum != expected_checksum.lower()
+        ):
             raise ValueError(f"artifact {artifact_id} payload checksum verification failed")
         return content
 
@@ -2845,7 +2850,11 @@ class AIDB:
             except (TypeError, ValueError):
                 issues.append("artifact checksum algorithm unsupported:" + str(artifact_id))
                 continue
-            if actual_checksum != blob["checksum"]:
+            expected_checksum = blob["checksum"]
+            if (
+                not isinstance(expected_checksum, str)
+                or actual_checksum != expected_checksum.lower()
+            ):
                 issues.append("artifact payload checksum mismatch:" + str(artifact_id))
 
     def _verify_home_changes(self, issues):
