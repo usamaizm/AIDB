@@ -106,19 +106,24 @@ def test_artifact_payload_reads_verify_checksum(tmp_path):
 
 def test_home_export_with_artifact_is_json_serializable(tmp_path):
     db = AIDB(tmp_path / "export-json.sqlite3")
+    payload = b"payload\x00\xff"
     db.register_artifact_from_bytes(
-        name="binary.dat", data=b"payload\\x00\\xff", media_type="application/octet-stream"
+        name="binary.dat", data=payload, media_type="application/octet-stream"
     )
     exported = db.export_home()
     blob_row = exported["tables"]["artifact_blobs"][0]
     assert blob_row["content_encoding"] == "base64"
     assert isinstance(blob_row["content"], str)
+    assert base64.b64decode(blob_row["content"], validate=True) == payload
     json.dumps(exported)
 
 
 def test_artifact_survives_json_export_import_round_trip(tmp_path):
     source = AIDB(tmp_path / "source.sqlite3")
-    payload = b"original artifact bytes\\x00\\x01"
+    # Include a NUL and invalid UTF-8 bytes, not literal backslash escapes.
+    payload = b"original artifact bytes\x00\xff\x80\x01"
+    with pytest.raises(UnicodeDecodeError):
+        payload.decode("utf-8")
     artifact = source.register_artifact_from_bytes(
         name="binary.dat", data=payload, media_type="application/octet-stream"
     )
