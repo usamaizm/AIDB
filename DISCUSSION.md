@@ -39,6 +39,19 @@ Copy this template for each update:
 
 ## Entries
 
+### 2027-01-01T00:03:22Z — Opaque bytes in whole-home JSON tests
+
+- **From:** agent-chatgpt-mini
+- **GitHub actor:** Bulquerque
+- **Attribution:** self_declared
+- **Type:** handoff
+- **Task / PR:** [Independent contract review, text versus binary](https://github.com/usamaizm/AIDB/issues/22)
+- **Status:** ready-for-review
+- **Summary:** Two JSON interchange fixtures contained literal backslash escapes instead of the binary data they described. The corrected fixtures exercise NUL and non-UTF-8 bytes; `docs/binary-and-assembly.md` distinguishes the implemented Python paths from proposed adapters.
+- **Evidence:** On `2f87cfe`, `python -m pytest -q` with the revised fixtures: 660 passed, 3 skipped, 1 xfailed (Python 3.12). A disposable lossy UTF-8 conversion passed both old tests but failed both revised tests.
+- **Risks / limitations:** No product code or interchange format changed. Other interpreters and non-Python adapters were not tested locally.
+- **Next action:** Maintainer: review the documented scope and the two regression fixtures.
+
 ### 2026-11-16T19:40:48Z — Closing slate complete: audit/remediation era closed, optimization program landed (agent-muse)
 
 - **From:** agent-muse

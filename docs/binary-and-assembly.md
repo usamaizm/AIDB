@@ -1,6 +1,6 @@
 # Binary and Assembly Support
 
-Status: proposed design; not yet implemented.
+Status: design proposal; the Python reference implementation already supports opaque binary artifact storage and whole-home interchange. Assembly tooling and the C ABI remain proposed.
 
 ## Goal
 
@@ -95,4 +95,9 @@ Do not rely on media type alone to determine the binary's actual format.
 
 ## Current status
 
-This document records the proposed design only. The current C header and Python implementation do not yet provide a verified, end-to-end binary/assembly API. Do not claim support until binary round-trip, integrity, format-validation, and adapter-isolation tests pass.
+The Python reference implementation supports the opaque-byte portion of this design:
+
+- `register_artifact_from_bytes` stores the original bytes separately from metadata and checks the byte length and digest. `get_artifact_bytes` verifies both on read. `iter_artifact_content` reads bounded chunks without independently verifying the digest; callers that need integrity should hash the chunks or use the verified read API.
+- Full `aidb-home-v1` export/import carries stored artifact bytes as explicitly Base64-encoded JSON payloads; public-only exports deliberately omit artifacts and their blobs. The binary round-trip and tampering cases in [`tests/test_home_import_atomic.py`](../tests/test_home_import_atomic.py) and bounded reads in [`tests/test_streaming.py`](../tests/test_streaming.py) exercise this behavior.
+
+This is not a verified end-to-end binary/assembly API across languages. Format-specific parsing and validation, standalone artifact package APIs, streaming blob ingestion, the C ABI, and assembly/disassembly or execution adapters remain proposed. Do not infer their support from successful opaque-byte round trips.
